@@ -3073,6 +3073,15 @@ S.cfg.qs70=1;S.cfg.qsDate='2026-07-28';save();return true}
 async function qs70Hook(){try{S.cfg=S.cfg||{};if(S.cfg.qs70||!S.mats||!S.emps)return;await snapNow('Qiymət cədvəli yüklənməzdən əvvəl');if(S.cfg.qs70)return;if(qs70Load()){toast('✅ Boru, dirsək, üçlük və PPRC qiymətləri yükləndi. Mis naqil 0,56 ₼/m');go()}}catch(e){console.warn('qs70',e)}}
 {const _s12=syncInit;syncInit=async function(){try{await _s12.apply(this,arguments)}finally{setTimeout(qs70Hook,6400)}}}
 
+// ======== v71: artıq saat tarifi sabit (60 ₼ → 6,6; 50 ₼ → 5,5) və Sentyabr/Oktyabr tam ödənilmiş kimi uzlaşdırılır. Noyabr və dekabra toxunulmur.
+function fix71Load(){S.cfg=S.cfg||{};if(S.cfg.fix71)return null;ens();ens3();S.pays=S.pays||[];let ch=0,added=[];
+S.emps.forEach(e=>{const w=+e.wage||0,r=w==60?6.6:w==50?5.5:0;if(r&&e.otr!==r){e.otr=r;ch++}});
+S.pays=S.pays.filter(p=>!String(p.nt||'').startsWith('Köhnə sistemdən ödənilib'));
+S.emps.forEach(e=>{['2026-09','2026-10'].forEach(ym=>{const pm=payMonth(e.id,ym);if(pm&&pm.end>0.005){const amt=Math.round(pm.end*100)/100;S.pays.push({id:nid(S.pays),e:e.id,t:'Maaş',amt,d:ym+'-'+String(new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate()).padStart(2,'0'),nt:'Köhnə sistemdən ödənilib ('+ym+')'});added.push([e.name,ym,amt])}})});
+S.cfg.fix71=1;save();return{ch,added}}
+async function fix71Hook(){try{S.cfg=S.cfg||{};if(S.cfg.fix71||!S.emps||!S.emps.length||!S.cfg.sepoct68||!S.cfg.elsen69)return;await snapNow('Tarif və Sentyabr-Oktyabr uzlaşdırılmazdan əvvəl');if(S.cfg.fix71)return;const r=fix71Load();if(r){toast('✅ Artıq saat tarifi 6,6 / 5,5. Sentyabr və Oktyabr ödənilib kimi uzlaşdırıldı');go()}}catch(e){console.warn('fix71',e)}}
+{const _s13=syncInit;syncInit=async function(){try{await _s13.apply(this,arguments)}finally{setTimeout(fix71Hook,7600)}}}
+
 </script><style id="v58">
 #side{background:var(--cd)!important;border-right:1px solid var(--bd)!important}
 #side a,#side a .lb,#side a .ic{color:var(--tx)!important}
